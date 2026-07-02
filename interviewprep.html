@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Preparation Dashboard</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:#eef2f7;
+padding:30px;
+transition:.4s;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+
+h1{
+color:#0f172a;
+}
+
+button{
+padding:10px 18px;
+border:none;
+border-radius:8px;
+background:#2563eb;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+gap:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 8px 18px rgba(0,0,0,.1);
+}
+
+.card h2{
+margin-bottom:15px;
+color:#2563eb;
+}
+
+.progress-box{
+background:#ddd;
+height:25px;
+border-radius:30px;
+overflow:hidden;
+margin-top:10px;
+}
+
+.progress{
+height:100%;
+width:0%;
+background:#22c55e;
+text-align:center;
+color:white;
+line-height:25px;
+transition:.5s;
+}
+
+label{
+display:block;
+margin:10px 0;
+cursor:pointer;
+}
+
+#timer{
+font-size:45px;
+text-align:center;
+margin:20px 0;
+font-weight:bold;
+}
+
+textarea{
+width:100%;
+height:180px;
+padding:10px;
+border-radius:10px;
+border:1px solid #ccc;
+resize:none;
+font-size:15px;
+}
+
+.tip{
+background:#f3f4f6;
+padding:15px;
+border-left:5px solid #2563eb;
+border-radius:8px;
+font-size:15px;
+}
+
+.dark{
+background:#0f172a;
+color:white;
+}
+
+.dark .card{
+background:#1e293b;
+color:white;
+}
+
+.dark textarea{
+background:#334155;
+color:white;
+border:none;
+}
+
+.dark .tip{
+background:#334155;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<header>
+<h1>🎯 Interview Preparation Dashboard</h1>
+<button onclick="toggleTheme()">🌙 Dark Mode</button>
+</header>
+
+<p id="datetime"></p>
+
+<div class="grid">
+
+<div class="card">
+
+<h2>📚 Topics Checklist</h2>
+
+<label><input type="checkbox" class="topic"> HTML</label>
+<label><input type="checkbox" class="topic"> CSS</label>
+<label><input type="checkbox" class="topic"> JavaScript</label>
+<label><input type="checkbox" class="topic"> React</label>
+<label><input type="checkbox" class="topic"> DSA</label>
+<label><input type="checkbox" class="topic"> DBMS</label>
+<label><input type="checkbox" class="topic"> Operating System</label>
+<label><input type="checkbox" class="topic"> Computer Networks</label>
+
+<div class="progress-box">
+<div class="progress" id="progress">0%</div>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>⏱️ Pomodoro Timer</h2>
+
+<div id="timer">25:00</div>
+
+<center>
+<button onclick="startTimer()">Start</button>
+<button onclick="resetTimer()">Reset</button>
+</center>
+
+</div>
+
+<div class="card">
+
+<h2>📝 Notes</h2>
+
+<textarea id="notes" placeholder="Write important interview notes..."></textarea>
+
+</div>
+
+<div class="card">
+
+<h2>💡 Interview Tip</h2>
+
+<div class="tip" id="tip"></div>
+
+<br>
+
+<button onclick="newTip()">New Tip</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// Date Time
+function updateTime(){
+document.getElementById("datetime").innerHTML =
+new Date().toLocaleString();
+}
+setInterval(updateTime,1000);
+updateTime();
+
+
+// Progress
+const checks=document.querySelectorAll(".topic");
+
+checks.forEach(c=>{
+c.addEventListener("change",updateProgress);
+});
+
+function updateProgress(){
+
+let done=0;
+
+checks.forEach(c=>{
+if(c.checked) done++;
+});
+
+let percent=Math.round(done/checks.length*100);
+
+let bar=document.getElementById("progress");
+
+bar.style.width=percent+"%";
+
+bar.innerHTML=percent+"%";
+
+}
+
+
+// Timer
+let min=25;
+let sec=0;
+let timer;
+
+function startTimer(){
+
+clearInterval(timer);
+
+timer=setInterval(()=>{
+
+if(sec==0){
+
+if(min==0){
+
+clearInterval(timer);
+
+alert("Time's Up!");
+
+return;
+
+}
+
+min--;
+
+sec=59;
+
+}
+
+else{
+
+sec--;
+
+}
+
+document.getElementById("timer").innerHTML=
+String(min).padStart(2,'0')+":"+
+String(sec).padStart(2,'0');
+
+},1000);
+
+}
+
+function resetTimer(){
+
+clearInterval(timer);
+
+min=25;
+sec=0;
+
+document.getElementById("timer").innerHTML="25:00";
+
+}
+
+
+// Notes
+const notes=document.getElementById("notes");
+
+notes.value=localStorage.getItem("notes")||"";
+
+notes.addEventListener("keyup",()=>{
+
+localStorage.setItem("notes",notes.value);
+
+});
+
+
+// Tips
+const tips=[
+
+"Practice coding every day.",
+
+"Revise DBMS, OS, CN and OOP concepts.",
+
+"Explain your projects confidently.",
+
+"Prepare HR interview answers.",
+
+"Maintain eye contact during interviews.",
+
+"Practice DSA problems daily.",
+
+"Always ask questions at the end of interview.",
+
+"Keep your resume updated."
+
+];
+
+function newTip(){
+
+let random=Math.floor(Math.random()*tips.length);
+
+document.getElementById("tip").innerHTML=tips[random];
+
+}
+
+newTip();
+
+
+// Theme
+function toggleTheme(){
+
+document.body.classList.toggle("dark");
+
+}
+
+</script>
+
+</body>
+</html>
